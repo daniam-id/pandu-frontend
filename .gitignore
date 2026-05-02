@@ -22,3 +22,8 @@ vite.config.d.ts
 # Tooling caches
 .eslintcache
 .prettiercache
+
+# AI tooling
+.specify/
+.windsurf/
+specs/

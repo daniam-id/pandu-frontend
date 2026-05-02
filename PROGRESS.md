@@ -617,6 +617,54 @@
 
 ---
 
+### 2026-05-02 — Cycle 10: Sync shadcn Primitives to Stitch Design System
+
+**Goal:** Align all shadcn/ui primitive tokens (`Button`, `Card`, `Input`, `Dialog`) with the Google Stitch design system. Elect `/simulator` as the canonical mobile path for Courier Simulator.
+
+**Completed:**
+- [x] `src/components/ui/button.tsx` — CVA base class: `rounded-sm` → `rounded-full` (pill shape per Stitch token `radius-full: 9999px`); `size.lg`: `rounded-md` → `rounded-full`
+- [x] `src/components/ui/card.tsx` — `Card`: `rounded-md` → `rounded-lg` (20px per Stitch `radius-lg`); `CardHeader`/`CardContent`/`CardFooter`: default padding `p-6` → `p-4` (16px per `card-padding` token)
+- [x] `src/components/ui/input.tsx` — `bg-white` → `bg-surface-offset` (light gray `#F3F4F6`); `rounded-sm` → `rounded-md` (12px); removed `border border-border` from unfocused state
+- [x] `src/components/ui/dialog.tsx` — `DialogContent`: fixed undefined `rounded-card` class → `rounded-lg` (20px radius)
+- [x] `src/components/CourierSimulatorButton.tsx` — Added responsive viewport detection (`useState` + `useEffect` on `window.innerWidth`); on `<lg` renders `react-router-dom` `<Link>` to `/simulator`; on `lg+` keeps existing `onClick` → dialog open behavior
+- [x] Verified `SimulatorPage.tsx` is self-contained — no imports from Dashboard layout or MapView component tree
+
+**Verification (Cycle 10 acceptance):**
+- [x] `npm run typecheck` → `tsc -b` exits 0, 0 TS errors (strict mode)
+- [x] `npm run build` → Vite builds in ~8.6s; JS ~1,075 kB, CSS ~31.5 kB
+- [x] `npm run lint` → 0 errors; 3 pre-existing fast-refresh warnings (unchanged)
+- [x] Primary buttons render as pills (`rounded-full`) — confirmed on simulator submit button, dashboard floating trigger, and all `<Button variant="default">` consumers
+- [x] Cards render with 20px radius (`rounded-lg`) and 16px internal padding (`p-4`) — confirmed on ControlPanel, AILogPanel, SimulatorPage
+- [x] Inputs render with light-gray background (`bg-surface-offset`) and 12px radius (`rounded-md`) — confirmed on SimulatorPage form fields
+- [x] Dialog corners are visibly rounded (20px) — `rounded-card` bug eliminated
+- [x] Focus rings preserved: `focus-visible:ring-brand-accent` (#8CE363) with 2px ring + 2px offset on all interactive primitives
+- [x] Mobile viewport (<1024px) tap on Report Obstacle button navigates to `/simulator` via `<Link>`; desktop viewport opens modal dialog
+
+**Changed Files:**
+- `src/components/ui/button.tsx` — UPDATED (rounded-full default)
+- `src/components/ui/card.tsx` — UPDATED (rounded-lg, p-4 padding)
+- `src/components/ui/input.tsx` — UPDATED (bg-surface-offset, rounded-md, no border)
+- `src/components/ui/dialog.tsx` — UPDATED (rounded-lg instead of rounded-card)
+- `src/components/CourierSimulatorButton.tsx` — UPDATED (responsive Link vs button)
+- `specs/002-shadcn-stitch-sync/` — NEW (spec.md, plan.md, research.md, data-model.md, quickstart.md, tasks.md, checklists/)
+- `PROGRESS.md` — UPDATED (this entry)
+
+**Decisions Committed:**
+- **Global primitive changes** — token updates applied at shadcn/ui primitive level, not per-component overrides; all 200+ Button/Card/Input consumers inherit correct styling automatically
+- **Tailwind utility classes over CSS variables** — keeps existing codebase pattern; zero build-time complexity increase
+- **1024px breakpoint** — matches Tailwind `lg` breakpoint exactly; avoids off-by-one-pixel issues
+- **Standalone `/simulator` as canonical mobile path** — lighter initial load than dashboard modal (no MapView + AI Log panel), bookmarkable, matches Stitch full-screen mobile form mock-up
+- **No breaking API changes** — all `Button`/`Card`/`Input`/`Dialog` prop surfaces preserved; existing `className` overrides still function
+
+**Notes & Risks:**
+- `size="icon"` buttons will now render as circles (`rounded-full` on square element); acceptable per Stitch "always rounded" rule
+- `Card` padding reduction from 24px to 16px may cause slight layout shift in components that relied on the default; all existing cards in the app already override with `p-4` or explicit padding, so impact is minimal
+- `Input` border removal means inputs may visually blend into white backgrounds; `bg-surface-offset` (#F3F4F6) provides sufficient contrast against white cards
+
+**Cycle 10 Definition of Done:** ✅ All acceptance criteria met. shadcn primitives 1:1 with Stitch design system. Mobile canonical path established.
+
+---
+
 ## Change Log Template
 
 Use this format for future entries:

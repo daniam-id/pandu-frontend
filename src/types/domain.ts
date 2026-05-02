@@ -46,6 +46,8 @@ export interface Obstacle {
   photoUrl?: string;
   location: LatLng;
   description: string;
+  type?: string;
+  severity?: 1 | 2 | 3 | 4 | 5;
   reportedAt: Timestamp;
 }
 

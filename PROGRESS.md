@@ -701,3 +701,28 @@ Use this format for future entries:
 
 **Notes:**
 - The project is now fully "Superpowers-enabled." All future work will follow the hard-gate brainstorming and plan-writing protocols.
+
+---
+
+### 2026-05-02 — Stitch Design Sync: Obstacle Fields + Log Details + Background Color
+
+**Completed:**
+- [x] `src/types/domain.ts` — Added `type?: string` and `severity?: 1|2|3|4|5` to `Obstacle` interface
+- [x] `src/components/CourierSimulator.tsx` — Added required "Obstacle Type" (6 options) and "Severity" (1–5) `<select>` fields; wired to FormData submit; updated `canSubmit` + `handleSubmit` deps
+- [x] `src/pages/SimulatorPage.tsx` — Mirrored same 2 fields for standalone mobile form
+- [x] `src/components/LogEntry.tsx` — Added "View details" CTA with `ChevronRight` icon; stub toast handler for future detail view
+- [x] `tailwind.config.ts` + `src/styles/index.css` — Synced `surface` token from `#F9F9F9` → `#f7faf3` to match Stitch auto-extracted background
+
+**Verification:**
+- [x] `npm run typecheck` → 0 errors
+- [x] `npm run build` → success ~8.5s
+- [x] `npm run lint` → 0 new warnings (3 pre-existing shadcn/routes warnings only)
+
+**Changed Files:**
+- `src/types/domain.ts` — UPDATED
+- `src/components/CourierSimulator.tsx` — UPDATED
+- `src/pages/SimulatorPage.tsx` — UPDATED
+- `src/components/LogEntry.tsx` — UPDATED
+- `tailwind.config.ts` — UPDATED
+- `src/styles/index.css` — UPDATED
+- `PROGRESS.md` — UPDATED (this entry)

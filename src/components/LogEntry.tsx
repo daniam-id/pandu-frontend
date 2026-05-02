@@ -1,4 +1,5 @@
-import { AlertTriangle, Bot, Route } from 'lucide-react';
+import { AlertTriangle, Bot, ChevronRight, Route } from 'lucide-react';
+import { toast } from 'sonner';
 import type { AILog } from '@/types/domain';
 import { formatRelative, formatClock } from '@/utils/formatTime';
 
@@ -102,6 +103,16 @@ export function LogEntry({ log }: LogEntryProps) {
         <span className="inline-block mt-1 text-[10px] px-1.5 py-0.5 rounded-sm bg-surface-offset text-text-muted font-mono">
           {log.action}
         </span>
+
+        {/* View details CTA */}
+        <button
+          type="button"
+          className="mt-1 text-xs text-brand-primary hover:underline flex items-center gap-0.5 transition-colors"
+          onClick={() => toast.info('Log detail view not yet implemented')}
+        >
+          View details
+          <ChevronRight className="w-3 h-3" aria-hidden="true" />
+        </button>
       </div>
     </div>
   );

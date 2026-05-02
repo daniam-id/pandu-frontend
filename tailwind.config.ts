@@ -22,7 +22,7 @@ export default {
           'accent-hover': '#71C64B',
         },
         surface: {
-          DEFAULT: '#F9F9F9',
+          DEFAULT: '#f7faf3',
           offset: '#E5E7EB',
         },
         border: {

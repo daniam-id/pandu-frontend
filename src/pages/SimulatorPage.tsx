@@ -27,12 +27,16 @@ export default function SimulatorPage() {
   const [description, setDescription] = useState('');
   const [lat, setLat] = useState('');
   const [lng, setLng] = useState('');
+  const [obstacleType, setObstacleType] = useState('');
+  const [severity, setSeverity] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const reset = useCallback(() => {
     setCourierId('');
     setPhoto(null);
     setDescription('');
+    setObstacleType('');
+    setSeverity('');
     setLat('');
     setLng('');
     setSubmitting(false);
@@ -50,12 +54,22 @@ export default function SimulatorPage() {
         toast.error('Please describe the obstacle.');
         return;
       }
+      if (!obstacleType) {
+        toast.error('Please select an obstacle type.');
+        return;
+      }
+      if (!severity) {
+        toast.error('Please select a severity level.');
+        return;
+      }
 
       setSubmitting(true);
 
       const formData = new FormData();
       formData.append('courierId', courierId);
       formData.append('description', description.trim());
+      formData.append('type', obstacleType);
+      formData.append('severity', severity);
       if (photo) formData.append('photo', photo);
       if (lat) formData.append('lat', lat);
       if (lng) formData.append('lng', lng);
@@ -70,10 +84,10 @@ export default function SimulatorPage() {
         setSubmitting(false);
       }
     },
-    [courierId, description, photo, lat, lng, reset],
+    [courierId, description, obstacleType, severity, photo, lat, lng, reset],
   );
 
-  const canSubmit = courierId && description.trim() && !submitting;
+  const canSubmit = courierId && description.trim() && obstacleType && severity && !submitting;
 
   return (
     <div className="min-h-screen bg-background p-4">
@@ -117,6 +131,45 @@ export default function SimulatorPage() {
                   onChange={setPhoto}
                   disabled={submitting}
                 />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="obstacleType">Obstacle Type</Label>
+                <select
+                  id="obstacleType"
+                  value={obstacleType}
+                  onChange={(e) => setObstacleType(e.target.value)}
+                  disabled={submitting}
+                  required
+                  className="flex h-10 w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 disabled:opacity-50"
+                >
+                  <option value="">Select type…</option>
+                  <option value="road_block">Road Block</option>
+                  <option value="heavy_traffic">Heavy Traffic</option>
+                  <option value="construction">Construction</option>
+                  <option value="accident">Accident</option>
+                  <option value="flood">Flood</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="severity">Severity</Label>
+                <select
+                  id="severity"
+                  value={severity}
+                  onChange={(e) => setSeverity(e.target.value)}
+                  disabled={submitting}
+                  required
+                  className="flex h-10 w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 disabled:opacity-50"
+                >
+                  <option value="">Select severity…</option>
+                  <option value="1">1 — Low</option>
+                  <option value="2">2 — Minor</option>
+                  <option value="3">3 — Moderate</option>
+                  <option value="4">4 — High</option>
+                  <option value="5">5 — Critical</option>
+                </select>
               </div>
 
               <div className="space-y-1.5">

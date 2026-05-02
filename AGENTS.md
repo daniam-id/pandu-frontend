@@ -94,3 +94,82 @@ npx prettier --write src/
 - ✅ **MUST update PROGRESS.md before commits**
 - ✅ **Maintain consistency with patterns** defined in this file and `technical_overview.md`
 - ✅ **Document significant changes** in `PROGRESS.md` with timestamps and descriptions
+
+---
+# NAVIGATION & CONTEXT RULES
+
+## Mandatory Map Check
+Setiap awal sesi baru, WAJIB baca `SYSTEM_MAP.md` di root sebagai kompas utama
+arsitektur, tech stack, dan lokasi fungsi kunci. DILARANG melakukan blind scan.
+
+## Fallback Map
+Jika `SYSTEM_MAP.md` belum ada atau diduga usang terhadap kondisi kode saat ini,
+buat/perbarui dulu secara ringkas sebelum analisis dimulai.
+
+## Trace-by-Function / Trace-by-Flow
+Gunakan SYSTEM_MAP.md untuk menentukan titik mulai, lalu telusuri alur berurutan:
+Trigger/Entry Point → Handler/Controller → Business Logic/Service → Data Access/Repository → Database/Storage
+
+## Universal Layer Mapping
+Jika istilah Controller/Service/Repo tidak dipakai, map ke padanan terdekat
+(Handler, Usecase, Domain, Adapter, DAO, dll) tanpa memaksa nama layer.
+
+## Efisiensi
+Jangan gunakan `rg` untuk explorasi. Gunakan SYSTEM_MAP.md + Header Doc
+untuk langsung ke target file dan fungsi.
+
+## Universal Exclusions
+Selalu abaikan folder berikut tanpa pengecualian:
+node_modules, .venv, venv, env, vendor, target, .gradle, bin, obj, pkg,
+.git, .vscode, .idea, __pycache__, dist, build, tmp, coverage, .next, .nuxt, .cache
+
+## Super Efisien
+- Minim command, minim file read.
+- File >500 baris: baca per blok fungsi/class terkait, BUKAN full file kecuali diminta user.
+
+## Pre-Edit Trace Note
+Sebelum edit file apapun, tulis singkat (1–2 kalimat):
+file target + alur fungsi yang akan disentuh.
+
+## Persetujuan Inisiatif
+Jika ada perubahan di luar request user, wajib minta izin sebelum eksekusi.
+
+## Modularitas
+Pecah logika ke modul/file kecil sesuai tanggung jawab (Single Responsibility).
+Jangan tumpuk banyak logic dalam satu file.
+
+---
+# DOKUMENTASI (WAJIB)
+
+## Header Doc
+Setiap file yang dibuat/diubah WAJIB punya header doc di paling atas file
+(sesuai gaya komentar bahasa: //, #, ', /* */).
+
+Isi minimal Header Doc:
+- Tujuan    : tujuan file/module
+- Caller    : pemanggil/pengguna utama
+- Dependensi: service/repo/API utama
+- Main Func : fungsi/class public/utama
+- Side Effects: DB read/write, HTTP call, file I/O
+
+## Synchronized Documentation
+Setiap perubahan logic WAJIB diikuti update Header Doc agar tetap akurat.
+
+## Synchronized Map Update
+Jika menambah/menghapus file atau mengubah flow fungsi utama yang tercatat,
+WAJIB update SYSTEM_MAP.md pada bagian terkait di sesi yang sama.
+
+## Larangan
+Dilarang menambah/mengubah logic tanpa menyesuaikan Header Doc.
+
+---
+# STANDAR DATABASE & QUERY (WAJIB)
+
+- Rancang query dengan prinsip minimum I/O, minimum cost, minimum lock contention.
+- Selalu evaluasi: cardinality/selectivity, pemakaian index, join order & strategy,
+  dampak CPU/memory/disk/network.
+- Hindari: proses berulang, temp table tidak perlu, write berlapis, N+1 query.
+- Pilih strategi sesuai konteks: upsert, merge, batch, incremental, query rewrite.
+- Sebelum finalize perubahan DB-heavy, jelaskan singkat alasan efisiensi,
+  trade-off, dan risiko performa yang dihindari.
+---

@@ -19,7 +19,7 @@ export default function NotFoundPage() {
             <AlertTriangle className="h-8 w-8 text-brand-accent" aria-hidden />
           </div>
           <CardTitle className="text-3xl font-bold text-brand-primary">
-            404
+            Page Not Found
           </CardTitle>
           <CardDescription className="text-base">
             Halaman tidak ditemukan.

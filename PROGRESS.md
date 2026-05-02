@@ -665,6 +665,54 @@
 
 ---
 
+### 2026-05-02 — Remove AI Decision Log
+
+**Goal:** Remove all frontend UI and code related to the AI Decision Log from the dashboard. Preserve `AIEngineStatus` navbar indicator. Clean build with zero errors.
+
+**Completed:**
+- [x] Deleted `src/components/AILogPanel.tsx`
+- [x] Deleted `src/components/AILogEmpty.tsx`
+- [x] Deleted `src/components/AILogSkeleton.tsx`
+- [x] Deleted `src/components/LogEntry.tsx`
+- [x] Deleted `src/hooks/useAILogs.ts`
+- [x] Removed `AILog` interface from `src/types/domain.ts`
+- [x] Removed `AILogPanel` + `useAILogs` imports, hook call, and JSX usage from `src/pages/DashboardPage.tsx`
+- [x] Updated DashboardPage grid from `lg:grid-cols-[320px_1fr_340px]` → `lg:grid-cols-[320px_1fr]` (two-panel layout)
+- [x] Removed mobile drawer trigger for AI Log (`PanelRightOpen`, right-side `MobileDrawer`)
+- [x] Removed stale Cycle 6 comment from `DashboardPage.tsx` header
+- [x] Verified `src/components/AIEngineStatus.tsx` preserved (unrelated to log panel)
+- [x] Verified `grep -r "AILog\|useAILogs" src/` returns zero matches
+
+**Verification:**
+- [x] `npm run typecheck` → `tsc -b` exits 0, 0 TS errors (strict mode)
+- [x] `npm run build` → Vite builds in ~7.7s; JS ~1,068 kB, CSS ~30.2 kB
+- [x] `npm run lint` → 0 errors; 3 pre-existing fast-refresh warnings unchanged
+- [x] Zero residual `AILog` / `useAILogs` references in `src/`
+
+**Changed Files:**
+- `src/components/AILogPanel.tsx` — DELETED
+- `src/components/AILogEmpty.tsx` — DELETED
+- `src/components/AILogSkeleton.tsx` — DELETED
+- `src/components/LogEntry.tsx` — DELETED
+- `src/hooks/useAILogs.ts` — DELETED
+- `src/types/domain.ts` — UPDATED (removed `AILog` interface)
+- `src/pages/DashboardPage.tsx` — UPDATED (removed AI log imports, hook, panel, mobile drawer; adjusted grid)
+- `specs/003-remove-ai-decision-log/` — NEW (spec.md, plan.md, tasks.md, research.md, data-model.md, quickstart.md, checklists/)
+- `PROGRESS.md` — UPDATED (this entry)
+
+**Decisions Committed:**
+- **Hard-delete, not feature-flag** — permanent removal; no plans to re-enable
+- **Preserve `AIEngineStatus.tsx`** — engine status indicator in navbar is unrelated to log viewer
+- **Two-panel desktop layout** — map expands to fill the space previously occupied by the right AI log panel
+- **Backend `ai_decision_logs` collection untouched** — only frontend viewer removed
+
+**Notes & Risks:**
+- Bundle size dropped slightly (~1,068 kB from ~1,074 kB) due to removed components; within measurement noise
+- `formatTime.ts` utility remains in `src/utils/` — still used by other components (e.g., `MarkerInfoCard` lastUpdated); safe to keep
+- `LogEntryGroup.tsx` deleted alongside `AILogPanel.tsx` (it was a child component of the log panel)
+
+---
+
 ## Change Log Template
 
 Use this format for future entries:
@@ -726,3 +774,51 @@ Use this format for future entries:
 - `tailwind.config.ts` — UPDATED
 - `src/styles/index.css` — UPDATED
 - `PROGRESS.md` — UPDATED (this entry)
+
+---
+
+### 2026-05-02 — Cycle 9: UI Technical Leakage Audit
+
+**Goal:** Remove all debug info, raw IDs, and backend error messages visible to end users.
+
+**Completed:**
+- [x] `src/components/ErrorBoundary.tsx` — Replaced `error.message` fallback with generic "An unexpected error occurred. Our team has been notified."
+- [x] `src/services/queryClient.ts` — Global mutation `onError` toast sanitized to generic copy; raw error logged to console
+- [x] `src/components/OrderForm.tsx` — `toast.error` changed from `err.message` to "Failed to dispatch order. Please try again."
+- [x] `src/pages/SimulatorPage.tsx` — `toast.error` changed to "Failed to submit report. Please try again."
+- [x] `src/components/CourierSimulator.tsx` — Same error toast sanitization as SimulatorPage
+- [x] `src/components/CourierSelect.tsx` — Removed internal ID suffix from dropdown labels (label = `c.name` only)
+- [x] `src/components/MarkerInfoCard.tsx` — Removed courier ID badge (`id.slice(0, 8)`) from InfoWindow
+- [x] `src/components/OrderMarker.tsx` — Replaced order-ID-including `title` attributes with plain "Pickup" / "Dropoff"
+- [x] `src/components/LogEntry.tsx` — Rephrased stub toast from "not yet implemented" to "Log detail coming soon"
+- [x] `src/pages/NotFoundPage.tsx` — Replaced technical "404" heading with "Page Not Found"
+- [x] `src/pages/DashboardPage.tsx` — Wired `useOrders()` `loading` state; passed `ordersLoading` prop to MapView
+- [x] `src/components/MapView.tsx` — Added `loading?: boolean` prop; returns `<MapSkeleton />` when data layer is loading
+
+**Verification:**
+- [x] `npm run typecheck` → 0 errors
+- [x] `npm run build` → success
+- [x] `npm run lint` → 0 new warnings
+
+**Changed Files:**
+- `src/components/ErrorBoundary.tsx` — UPDATED
+- `src/services/queryClient.ts` — UPDATED
+- `src/components/OrderForm.tsx` — UPDATED
+- `src/pages/SimulatorPage.tsx` — UPDATED
+- `src/components/CourierSimulator.tsx` — UPDATED
+- `src/components/CourierSelect.tsx` — UPDATED
+- `src/components/MarkerInfoCard.tsx` — UPDATED
+- `src/components/OrderMarker.tsx` — UPDATED
+- `src/components/LogEntry.tsx` — UPDATED
+- `src/pages/NotFoundPage.tsx` — UPDATED
+- `src/pages/DashboardPage.tsx` — UPDATED
+- `src/components/MapView.tsx` — UPDATED
+- `PROGRESS.md` — UPDATED (this entry)
+
+**Decisions Committed:**
+- **Errors sanitized at call site AND global handler** — belt-and-suspenders approach prevents any raw backend error from reaching users
+- **Console retained for debugging** — every sanitized toast still `console.error`s the original error for dev inspection
+- **IDs stripped from visible UI** — Firestore doc IDs serve no user value; removed from dropdowns, map tooltips, and InfoWindows
+- **Orders loading surfaced on MapView** — skeleton shown while `useOrders` fetches, preventing brief blank map before markers render
+
+---

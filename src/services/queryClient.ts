@@ -18,9 +18,9 @@ export const queryClient = new QueryClient({
     mutations: {
       retry: 1,
       onError: (error: unknown) => {
-        const message =
-          error instanceof Error ? error.message : 'Terjadi kesalahan pada server.';
-        toast.error(message);
+        toast.error('Terjadi kesalahan. Silakan coba lagi.');
+        // eslint-disable-next-line no-console
+        console.error('Mutation failed:', error);
       },
     },
   },

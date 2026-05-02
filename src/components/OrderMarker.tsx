@@ -47,12 +47,12 @@ export function OrderMarker({ order }: OrderMarkerProps) {
       <Marker
         position={{ lat: order.pickup.lat, lng: order.pickup.lng }}
         icon={pickupIcon}
-        title={`Pickup: ${order.id.slice(0, 8)}`}
+        title="Pickup"
       />
       <Marker
         position={{ lat: order.dropoff.lat, lng: order.dropoff.lng }}
         icon={dropoffIcon}
-        title={`Dropoff: ${order.id.slice(0, 8)}`}
+        title="Dropoff"
       />
     </>
   );

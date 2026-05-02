@@ -44,7 +44,7 @@ export class ErrorBoundary extends Component<PropsWithChildren, State> {
               Something went wrong
             </h1>
             <p className="text-sm text-text-muted mb-4 break-words">
-              {this.state.error.message || 'An unexpected error occurred.'}
+              An unexpected error occurred. Our team has been notified.
             </p>
             <Button onClick={this.handleReload}>Reload dashboard</Button>
           </div>

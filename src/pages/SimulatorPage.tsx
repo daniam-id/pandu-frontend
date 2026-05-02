@@ -79,8 +79,11 @@ export default function SimulatorPage() {
         toast.success('Obstacle report submitted successfully');
         reset();
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Submission failed';
-        toast.error(message, { icon: <AlertTriangle className="h-4 w-4" /> });
+        toast.error('Failed to submit report. Please try again.', {
+          icon: <AlertTriangle className="h-4 w-4" />,
+        });
+        // eslint-disable-next-line no-console
+        console.error('Report obstacle failed:', err);
         setSubmitting(false);
       }
     },

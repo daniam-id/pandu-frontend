@@ -27,18 +27,6 @@ export interface Order {
   createdAt?: Timestamp;
 }
 
-/** AI decision log entry from Firestore `ai_decision_logs` collection. */
-export interface AILog {
-  id: string;
-  timestamp: Timestamp;
-  message: string;
-  severity: 1 | 2 | 3 | 4 | 5;
-  action: string;
-  courierId?: string;
-  orderId?: string;
-  metadata?: Record<string, unknown>;
-}
-
 /** Obstacle report entity (returned from API, not necessarily Firestore). */
 export interface Obstacle {
   id: string;

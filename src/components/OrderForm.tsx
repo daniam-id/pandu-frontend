@@ -42,7 +42,9 @@ export function OrderForm() {
         toast.success('Order dispatched');
         reset();
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed');
+        toast.error('Failed to dispatch order. Please try again.');
+        // eslint-disable-next-line no-console
+        console.error('Dispatch order failed:', err);
       }
     },
     [reset],

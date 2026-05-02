@@ -11,6 +11,7 @@ import { RoutePolyline } from './RoutePolyline';
 interface MapViewProps {
   couriers: Courier[];
   orders: Order[];
+  loading?: boolean;
 }
 
 /**
@@ -33,7 +34,7 @@ const MAP_CONTAINER_STYLE: React.CSSProperties = {
  * - Renders courier pins (status-colored), order pickup/dropoff pins, and route polylines.
  * - Shows skeleton while loading; shows error fallback on load failure.
  */
-export function MapView({ couriers, orders }: MapViewProps) {
+export function MapView({ couriers, orders, loading }: MapViewProps) {
   const { isLoaded, loadError } = useJsApiLoader({
     googleMapsApiKey: import.meta.env.REACT_APP_GOOGLE_MAPS_API_KEY,
     libraries: ['geometry'],
@@ -55,6 +56,10 @@ export function MapView({ couriers, orders }: MapViewProps) {
     }
     return DEFAULT_CENTER;
   }, [couriers]);
+
+  if (loading) {
+    return <MapSkeleton />;
+  }
 
   if (loadError) {
     return (

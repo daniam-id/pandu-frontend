@@ -101,8 +101,11 @@ export function CourierSimulator({ open, onOpenChange, couriers }: CourierSimula
         toast.success('Obstacle report submitted successfully');
         handleOpenChange(false);
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Submission failed';
-        toast.error(message, { icon: <AlertTriangle className="h-4 w-4" /> });
+        toast.error('Failed to submit report. Please try again.', {
+          icon: <AlertTriangle className="h-4 w-4" />,
+        });
+        // eslint-disable-next-line no-console
+        console.error('Report obstacle failed:', err);
         setSubmitting(false);
       }
     },

@@ -27,7 +27,7 @@ export function CourierSelect({ couriers, value, onChange, disabled }: CourierSe
     () =>
       couriers.map((c) => ({
         value: c.id,
-        label: `${c.name} (${c.id.slice(-4)})`,
+        label: c.name,
         status: c.status,
       })),
     [couriers],

@@ -27,7 +27,6 @@ export function MarkerInfoCard({ courier }: MarkerInfoCardProps) {
           <h4 className="text-sm font-semibold text-text-primary leading-tight">
             {courier.name}
           </h4>
-          <span className="text-[10px] text-text-muted font-mono">{courier.id.slice(0, 8)}</span>
         </div>
       </div>
 

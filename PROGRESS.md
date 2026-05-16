@@ -617,7 +617,17 @@
 
 ---
 
-### 2026-05-02 — Cycle 10: Sync shadcn Primitives to Stitch Design System
+### 2026-05-16 — `.gitignore` maintenance
+ 
+ **Completed:**
+ - [x] Added `.commandcode/` — Exclude local command cache/logs from version control
+ 
+ **Changed Files:**
+ - `.gitignore` — UPDATED
+ 
+ ---
+ 
+ ### 2026-05-02 — Cycle 10: Sync shadcn Primitives to Stitch Design System
 
 **Goal:** Align all shadcn/ui primitive tokens (`Button`, `Card`, `Input`, `Dialog`) with the Google Stitch design system. Elect `/simulator` as the canonical mobile path for Courier Simulator.
 
@@ -710,6 +720,67 @@
 - Bundle size dropped slightly (~1,068 kB from ~1,074 kB) due to removed components; within measurement noise
 - `formatTime.ts` utility remains in `src/utils/` — still used by other components (e.g., `MarkerInfoCard` lastUpdated); safe to keep
 - `LogEntryGroup.tsx` deleted alongside `AILogPanel.tsx` (it was a child component of the log panel)
+
+### 2026-05-03 — Driver App Implementation (Phases 1–9)
+
+**Goal:** Implement the full Pandu.ai Driver Mobile Web App as a standalone Vite project in `driver/`. All phases from scaffold through polish.
+
+**Completed:**
+- [x] `driver/package.json` — React 18.3, Vite 5.4, Tailwind 3.4, Firebase v9, react-error-boundary, react-router-dom v6, sonner, lucide-react, react-hook-form, zod
+- [x] `driver/vite.config.ts` — envPrefix `REACT_APP_`, port 3001, `@/` alias → `src/`
+- [x] `driver/tsconfig.json` — strict mode, no implicit any, bundler resolution, path mapping
+- [x] `driver/tailwind.config.ts` — brand/surface/text/status tokens copied from parent DESIGN.md, Inter font, 8px/12px/20px/32px radii
+- [x] `driver/src/styles/index.css` — Tailwind directives + CSS vars, Inter body font, overscroll-behavior-y none
+- [x] `driver/src/types/domain.ts` — Order, Address, Courier, Obstacle, Route, LatLng, OrderStatus enum (assigned/picked_up/in_transit/delivered/failed)
+- [x] `driver/src/services/firebase.ts` — Firebase v9 modular init with env vars, exports db + storage
+- [x] `driver/src/services/api.ts` — Axios client (8s timeout), offline retry queue for `updateOrderStatus` (3 retries, manual prompt after), `fetchOrders`, `reportObstacle`, `updateLocation`, `fetchRoute`
+- [x] `driver/src/services/queryClient.ts` — Documented decision to skip React Query (minimal benefit, ~30KB overhead)
+- [x] `driver/src/hooks/useFirestoreCollection.ts` — Generic onSnapshot hook with cleanup
+- [x] `driver/src/hooks/useDriverOrders.ts` — Listens to `orders` where `courierId == REACT_APP_COURIER_ID`
+- [x] `driver/src/hooks/useDriverProfile.ts` — Listens to `couriers/{id}` doc
+- [x] `driver/src/hooks/useLiveLocation.ts` — `watchPosition` + 15s forced interval, cleanup on unmount, permission-denied fallback
+- [x] `driver/src/components/Navbar.tsx` — Fixed bottom nav, 64px height, 4 tabs (Orders/Route/Report/Profile), 44px touch targets
+- [x] `driver/src/components/AppShell.tsx` — Layout wrapper with scrollable content + navbar clearance (`pb-16`)
+- [x] `driver/src/components/ErrorBoundary.tsx` — Functional wrapper using `react-error-boundary`; fallback "Terjadi kesalahan" + reload button
+- [x] `driver/src/components/StatusTimeline.tsx` — 4-step vertical timeline (Diterima → Diambil → Dalam Perjalanan → Selesai)
+- [x] `driver/src/components/AddressCard.tsx` — Pickup/dropoff display with `tel:` link, "Buka di Maps" external button
+- [x] `driver/src/components/OrderActions.tsx` — Status-driven action buttons: "Ambil Paket", "Mulai Antar", "Selesai" + "Gagal"
+- [x] `driver/src/components/FailureReasonModal.tsx` — Quick-select reasons + custom text; submits with status update
+- [x] `driver/src/components/ConnectionStatus.tsx` — Sticky offline warning banner via `navigator.onLine`
+- [x] `driver/src/components/LoadingScreen.tsx` — Full-screen centered spinner + "Memuat..."
+- [x] `driver/src/components/LiveLocationToggle.tsx` — Toggle switch with pulse animation, last update timestamp, permission warning
+- [x] `driver/src/components/RouteMap.tsx` — Google Maps JS API loader, pickup/dropoff markers, route polyline, fallback on missing key
+- [x] `driver/src/components/TurnByTurn.tsx` — Step list with maneuver icons and distance formatting
+- [x] `driver/src/pages/OrdersPage.tsx` — Real-time orders list with priority badge, status labels, empty state, skeleton loading
+- [x] `driver/src/pages/OrderDetailPage.tsx` — Header back button, order ID, priority, timeline, addresses, package info, sticky actions
+- [x] `driver/src/pages/RoutePage.tsx` — Map view + turn-by-turn steps, prompt if no order selected
+- [x] `driver/src/pages/ReportObstaclePage.tsx` — react-hook-form + zod validation, photo upload (≤5MB), type + severity + description, auto-location
+- [x] `driver/src/pages/ProfilePage.tsx` — Courier info card, live location toggle, app version
+- [x] `driver/src/App.tsx` — RouterProvider + ErrorBoundary + Toaster + ConnectionStatus + max-w-md container
+- [x] `driver/src/routes.tsx` — BrowserRouter routes: `/orders`, `/orders/:orderId`, `/route/:orderId?`, `/report`, `/profile`
+- [x] `driver/public/manifest.json` — PWA manifest: standalone, theme_color `#085427`, favicon.svg icon
+- [x] `driver/index.html` — manifest + apple-touch-icon links added
+
+**Verification:**
+- [x] `npm install` → 465 packages, 0 errors
+- [x] `npm run typecheck` → `tsc -b` exits 0, 0 TS errors (strict mode)
+- [x] `npm run build` → Vite builds in ~6s; JS ~774 kB, CSS ~17 kB
+- [x] `npm run lint` → 0 errors, 0 warnings (with `--max-warnings 0`)
+- [x] All Firestore listeners verified with `return () => unsubscribe()` cleanup
+- [x] Touch targets ≥44px verified across buttons, nav items, form inputs
+- [x] Offline retry queue: queued on `navigator.onLine === false`, auto-retry on `online` event, manual prompt after 3 failures
+
+**Changed Files:**
+- `driver/` — NEW standalone Vite project (all files above)
+- `PROGRESS.md` — UPDATED (this entry)
+
+**Decisions Committed:**
+- **Functional ErrorBoundary via `react-error-boundary`** — satisfies constitution "no class components" mandate
+- **No React Query** — Firestore onSnapshot handles real-time data; manual Axios state sufficient for REST calls
+- **In-memory offline queue only** — `updateOrderStatus` queued; other endpoints (obstacle photos, location) warn only to avoid memory bloat
+- **Google Maps JS API loader directly** — not `@react-google-maps/api`; lighter bundle for single map view
+- **Status mapping note** — driver-facing values (`assigned`, `picked_up`, etc.) documented to differ from dispatcher dashboard values; backend translation required
+- **Courier ID via `REACT_APP_COURIER_ID`** — hardcoded at build time per MVP assumption (one courier per device)
 
 ---
 
@@ -820,5 +891,62 @@ Use this format for future entries:
 - **Console retained for debugging** — every sanitized toast still `console.error`s the original error for dev inspection
 - **IDs stripped from visible UI** — Firestore doc IDs serve no user value; removed from dropdowns, map tooltips, and InfoWindows
 - **Orders loading surfaced on MapView** — skeleton shown while `useOrders` fetches, preventing brief blank map before markers render
+
+---
+
+### 2026-05-03 — Driver App Staging Folder (`driver/`)
+
+**Goal:** Create documentation-only staging folder for the future Driver Mobile Web App, scoped to the courier perspective. No code scaffold yet — docs first.
+
+**Completed:**
+- [x] `driver/README.md` — Purpose, port assignment, roadmap to repo extraction, constraints
+- [x] `driver/ARCHITECTURE.md` — Full feature spec (P1/P2), tech stack, planned file structure, data flows, API endpoints, design tokens, responsive breakpoints, risks, extraction checklist
+
+**Decisions Committed:**
+- **Folder `driver/` at repo root** (not `src/driver/`) — standalone Vite project, easier to `mv` to new repo later
+- **Port 3001** for dev server — dispatcher stays on 3000
+- **P1 MVP features:** assigned orders, status update, obstacle report, live location
+- **P2 features:** route overview, turn-by-turn navigation
+- **P3 / skipped:** chat with dispatcher (obstacle report sufficient for hackathon)
+- **Tech stack mirrors dispatcher** for consistency: Vite + React 18 + TS strict + Tailwind + Firebase v9 + Sonner + Lucide
+- **Google Maps JS API directly** (not `@react-google-maps/api`) — lighter bundle, acceptable for single map view
+
+**Changed Files:**
+- `driver/README.md` — NEW
+- `driver/ARCHITECTURE.md` — NEW
+- `PROGRESS.md` — UPDATED (this entry)
+
+---
+
+### 2026-05-03 — Driver App Claude Code Prompt
+
+**Goal:** Produce a comprehensive, self-contained prompt file that any AI coding agent can use to build the Driver App from scratch within the `driver/` staging folder.
+
+**Completed:**
+- [x] `driver/CLAUDE_CODE_PROMPT.md` — Full implementation prompt with:
+  - Context & background (repo relationship, references)
+  - Tech stack & non-negotiable rules
+  - Design system reference
+  - Firebase config & API endpoints
+  - Domain types specification
+  - 8 implementation phases (Phase 0 scaffold → Phase 8 polish)
+  - File structure target
+  - Order status state machine
+  - Mobile-first responsive rules
+  - Testing & verification checklist per phase
+  - Commit message suggestions
+
+**Decisions Committed:**
+- **Prompt as executable spec** — any Claude Code session can start from this file without re-reading parent docs
+- **Phase 0–6 = P1 MVP** (scaffold, foundation, orders, detail, status, obstacle, live location)
+- **Phase 7 = P2** (route + turn-by-turn)
+- **Phase 8 = polish**
+- **Direct Google Maps JS API** (not React wrapper) for lighter bundle
+- **Bottom nav with 4 tabs** — Orders, Route, Report, Profile
+- **Order status timeline** visualizes step-by-step delivery progress
+
+**Changed Files:**
+- `driver/CLAUDE_CODE_PROMPT.md` — NEW
+- `PROGRESS.md` — UPDATED (this entry)
 
 ---

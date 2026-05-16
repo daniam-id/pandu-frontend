@@ -59,7 +59,7 @@ npx prettier --write src/
 ## Code Conventions
 
 - **Components:** Functional components with hooks. No class components.
-- **Naming:** PascalCase for components (`MapView.jsx`), camelCase for hooks (`useCouriers.js`), camelCase for utilities.
+- **Naming:** PascalCase for components (`MapView.tsx`), camelCase for hooks (`useCouriers.ts`), camelCase for utilities.
 - **Hooks:** Custom hooks in `src/hooks/`. Firestore listeners must clean up in `useEffect` return.
 - **Services:** Firebase init in `src/services/firebase.js`. API client in `src/services/api.js`.
 - **Styling:** Tailwind utility classes. Custom CSS only in `src/styles/index.css` with `@layer` directives.
@@ -68,7 +68,7 @@ npx prettier --write src/
 ## Scope Boundaries
 
 ### In Scope
-- UI layout (three-panel + navbar + floating modal)
+- UI layout (two-panel + navbar + floating modal)
 - Real-time data rendering from Firestore
 - REST API calls to backend endpoints
 - Google Maps integration (markers, polylines)

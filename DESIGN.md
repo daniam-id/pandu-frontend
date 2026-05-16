@@ -7,7 +7,7 @@ A mobile application for tracking cycling activities and planning group trips. T
 
 ### Light Mode
 - **Background**: `#FFFFFF` — page background
-- **Surface**: `#F9F9F9` — cards, panels, modals
+- **Surface**: `#f7faf3` — cards, panels, modals
 - **Surface Offset**: `#E5E7EB` — nested surfaces, table rows, subtle separators
 - **Border**: `#E5E7EB` — default border color
 - **Primary**: `#085427` — CTAs, active states, key interactive elements

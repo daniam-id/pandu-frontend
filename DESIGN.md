@@ -1,7 +1,7 @@
 # Design System
 
 ## Overview
-A mobile application for tracking cycling activities and planning group trips. The target audience is active individuals who enjoy sports. The interface is clean, modern, and fresh, with green as the primary focus.
+A real-time logistics dispatcher dashboard and driver mobile app for tracking courier movements, order statuses, and AI-driven routing. The interface is clean, modern, and fresh, with green as the primary focus.
 
 ## Colors
 

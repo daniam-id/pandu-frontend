@@ -1,6 +1,6 @@
 # Driver App — Architecture & Feature Specification
 
-> Staging document. Will move with the folder when extracted to the dedicated repo.
+> **Status:** Production-ready — Vite + React 18 + TypeScript + Tailwind CSS driver mobile web app.
 
 ---
 
@@ -44,7 +44,7 @@
 
 ---
 
-## 3. File Structure (Planned)
+## 3. File Structure (Actual — Cycle 10+)
 
 ```
 driver/
@@ -56,42 +56,54 @@ driver/
 ├── postcss.config.js
 ├── src/
 │   ├── main.tsx
-│   ├── App.tsx
-│   ├── routes.tsx
+│   ├── App.tsx                  # Root: ErrorBoundary + ConnectionStatus + Toaster
+│   ├── routes.tsx               # 5 routes: /orders, /orders/:id, /route, /report, /profile
 │   ├── pages/
-│   │   ├── LoginPage.tsx          # Phone number / simple auth stub
-│   │   ├── OrdersPage.tsx         # Assigned orders list (main screen)
-│   │   ├── OrderDetailPage.tsx    # Single order detail + status controls
-│   │   ├── RoutePage.tsx          # Map + turn-by-turn instructions
-│   │   └── ReportObstaclePage.tsx # Standalone obstacle report form
+│   │   ├── OrdersPage.tsx       # Assigned orders list (main screen)
+│   │   ├── OrderDetailPage.tsx  # Single order detail + status controls + failure modal
+│   │   ├── RoutePage.tsx        # Map + turn-by-turn instructions
+│   │   ├── ReportObstaclePage.tsx # Standalone obstacle report form (photo + type + severity)
+│   │   └── ProfilePage.tsx      # Courier info card + LiveLocationToggle
 │   ├── components/
-│   │   ├── OrderCard.tsx          # Compact list item for OrdersPage
-│   │   ├── StatusBadge.tsx        # Colored badge: assigned/picked_up/etc.
-│   │   ├── RouteOverview.tsx      # Mini map with markers + polyline
-│   │   ├── TurnByTurn.tsx         # Step list with arrow icons
-│   │   ├── ObstacleForm.tsx       # Photo upload + type + severity + desc
-│   │   ├── LiveLocationToggle.tsx # Toggle + status indicator
-│   │   └── Navbar.tsx             # Bottom nav: Orders / Route / Report / Profile
+│   │   ├── AddressCard.tsx      # Pickup/dropoff address display with copy-to-clipboard
+│   │   ├── AppShell.tsx         # Layout wrapper: header + <Outlet/>
+│   │   ├── ConnectionStatus.tsx # Online/offline indicator banner
+│   │   ├── ErrorBoundary.tsx    # react-error-boundary wrapper with reload fallback
+│   │   ├── FailureReasonModal.tsx # Failure reason picker (dialog triggered from OrderActions)
+│   │   ├── LiveLocationToggle.tsx # Heart-icon toggle + pulse animation + status text
+│   │   ├── LoadingScreen.tsx    # Full-screen spinner with Pandu logo
+│   │   ├── Navbar.tsx           # Bottom nav 4-tab: Orders / Route / Report / Profile
+│   │   ├── OrderActions.tsx     # Status update buttons + prompts (inlined in OrderDetailPage)
+│   │   ├── RouteMap.tsx         # Google Maps with courier position + order markers + polyline
+│   │   ├── StatusTimeline.tsx   # Visual step indicators for order lifecycle
+│   │   └── TurnByTurn.tsx       # Step list with maneuver arrow icons + distances
 │   ├── hooks/
-│   │   ├── useDriverOrders.ts     # Listen to orders where courierId == currentDriver
-│   │   ├── useLiveLocation.ts     # Geolocation watcher with cleanup
-│   │   ├── useFirestoreDoc.ts     # Generic single-doc onSnapshot hook
-│   │   └── useDriverProfile.ts    # Current courier doc from Firestore
+│   │   ├── useDriverOrders.ts     # Listen to orders where courierId == current driver
+│   │   ├── useDriverProfile.ts    # Current courier doc from Firestore
+│   │   ├── useFirestoreCollection.ts # Generic multi-doc onSnapshot hook (admin mirror)
+│   │   └── useLiveLocation.ts     # watchPosition → 15s broadcast → POST /driver/location
 │   ├── services/
 │   │   ├── firebase.ts            # Firebase init (same config as dispatcher)
-│   │   ├── api.ts                 # Axios instance + endpoints
+│   │   ├── api.ts                 # Axios instance + offline retry queue + all endpoints
 │   │   └── queryClient.ts         # React Query defaults + error toast
 │   ├── types/
-│   │   └── domain.ts              # Order, Courier, Obstacle, LocationUpdate
+│   │   └── domain.ts              # Order, OrderStatus, Address, Courier, Obstacle, Route, RouteStep
 │   ├── utils/
-│   │   ├── formatTime.ts          # Relative timestamps (reuse from dispatcher)
-│   │   ├── formatDistance.ts      # "450 m" / "1.2 km"
-│   │   └── polyline.ts            # Google polyline decoder (copy from dispatcher)
+│   │   ├── formatTime.ts          # Relative timestamps ("2 menit lalu")
+│   │   └── formatDistance.ts      # "450 m" / "1.2 km"
 │   └── styles/
-│       └── index.css              # Tailwind directives + CSS vars (copy tokens)
+│       └── index.css              # Tailwind directives + CSS vars (DESIGN.md tokens)
 └── public/
     └── favicon.svg
 ```
+
+### Notes on Structure
+
+- **`LoginPage` intentionally skipped** — hackathon scope has no authentication.
+- **`OrderCard` and `StatusBadge` inlined** — list rendering and status badges live inside `OrdersPage.tsx` / `StatusTimeline.tsx`; no standalone files needed at current complexity.
+- **`ObstacleForm` merged** into `ReportObstaclePage.tsx` — single-file page is simpler for a mobile form.
+- **`RouteOverview` renamed to `RouteMap`** for clarity (it's the map component, not a mini overview).
+- **`useFirestoreCollection` (not `useFirestoreDoc`)** — the generic hook handles multi-doc queries, matching the admin pattern.
 
 ---
 
@@ -101,7 +113,7 @@ driver/
 
 ```
 OrdersPage mounts
-  → useDriverOrders() calls useFirestoreDoc('orders', { courierId: 'DRIVER_ID' })
+  → useDriverOrders() calls useFirestoreCollection('orders', { courierId: 'DRIVER_ID' })
     → onSnapshot on Firestore 'orders' collection
       → React state update
         → OrderCard list re-renders

@@ -2,7 +2,7 @@
 // Caller    : LiveLocationToggle, ProfilePage
 // Dependensi: navigator.geolocation, api.ts (updateLocation), react (useEffect, useState, useRef)
 // Main Func : Returns { isActive, lastUpdate, error, start, stop }
-// Side Effects: Calls navigator.geolocation.watchPosition, POSTs to /api/v1/driver/location, cleanup on unmount
+// Side Effects: Calls navigator.geolocation.watchPosition, POSTs to /driver/location, cleanup on unmount
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { updateLocation } from '@/services/api';

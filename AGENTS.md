@@ -9,7 +9,7 @@
 - **Product:** Pandu.ai — Real-time AI Dispatcher Dashboard
 - **Stack:** React.js, Tailwind CSS, Google Maps API, Firebase Client SDK
 - **Scope:** Web frontend only. All AI logic and routing lives in the backend.
-- **Status:** Production-ready — 9 build cycles complete. Dual-frontend architecture: Admin Dashboard (`src/`) + Driver Mobile App (`driver/`). `npm run build` ✅, `npm run typecheck` ✅, Firebase Hosting config ready.
+- **Status:** Production-ready — 10 build cycles complete + driver app fully implemented. Dual-frontend architecture: Admin Dashboard (`src/`) + Driver Mobile App (`driver/`). `npm run build` ✅, `npm run typecheck` ✅, Firebase Hosting config ready.
 
 ## Essential Files
 
@@ -58,10 +58,10 @@ npx prettier --write src/
 
 ## Code Conventions
 
-- **Components:** Functional components with hooks. No class components.
+- **Components:** Functional components with hooks (preferred). `ErrorBoundary.tsx` uses a class component — React requires it for error boundary lifecycle methods.
 - **Naming:** PascalCase for components (`MapView.tsx`), camelCase for hooks (`useCouriers.ts`), camelCase for utilities.
 - **Hooks:** Custom hooks in `src/hooks/`. Firestore listeners must clean up in `useEffect` return.
-- **Services:** Firebase init in `src/services/firebase.js`. API client in `src/services/api.js`.
+- **Services:** Firebase init in `src/services/firebase.ts`. API client in `src/services/api.ts`.
 - **Styling:** Tailwind utility classes. Custom CSS only in `src/styles/index.css` with `@layer` directives.
 - **File structure:** Follow the layout defined in `technical_overview.md` Section 1C.
 

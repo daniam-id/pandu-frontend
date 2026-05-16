@@ -6,11 +6,12 @@
 
 import type { Timestamp } from 'firebase/firestore';
 
-const UNITS: [number, string][] = [
+const UNITS: Array<[number, string]> = [
   [60, 'detik'],
   [60, 'menit'],
   [24, 'jam'],
   [7, 'hari'],
+  [Infinity, 'minggu'],
 ];
 
 export function formatTime(ts?: Timestamp): string {
@@ -21,9 +22,8 @@ export function formatTime(ts?: Timestamp): string {
   let diff = Math.floor((now - then) / 1000);
 
   if (diff < 10) return 'Baru saja';
-  if (diff < 60) return `${diff} detik lalu`;
 
-  for (const [divisor, label] of UNITS.slice(1)) {
+  for (const [divisor, label] of UNITS) {
     if (diff < divisor) return `${diff} ${label} lalu`;
     diff = Math.floor(diff / divisor);
   }

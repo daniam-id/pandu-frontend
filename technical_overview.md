@@ -3,7 +3,7 @@
 **Project:** Mini Hackathon Antigravity 2026 (GDG Surabaya)  
 **Scope:** Dispatcher Dashboard (Web Frontend)  
 **Date:** April 2026  
-**Status:** Production-ready — 9 build cycles complete. Dual-frontend architecture: Admin Dashboard (`src/`) + Driver Mobile App (`driver/`).
+**Status:** Production-ready — 10 build cycles complete + driver app fully implemented. Dual-frontend architecture: Admin Dashboard (`src/`) + Driver Mobile App (`driver/`).
 
 ---
 
@@ -17,7 +17,7 @@
 | **Styling** | Tailwind CSS |
 | **Maps** | Google Maps Platform (Routes API) via `@react-google-maps/api` |
 | **Real-time DB** | Firebase Client SDK v9+ (`onSnapshot` listeners) |
-| **Language** | JavaScript / TypeScript |
+| **Language** | TypeScript (strict) |
 
 ### B. Major UI Components
 
@@ -60,6 +60,8 @@ frontend/
 │   │   ├── ControlPanel.tsx   # Left sidebar: OrderForm + CourierList
 │   │   ├── OrderForm.tsx      # Zod-validated dispatch form (react-hook-form)
 │   │   ├── CourierList.tsx    # Real-time courier cards
+│   │   ├── CourierListEmpty.tsx  # Empty state: no couriers online
+│   │   ├── CourierListSkeleton.tsx # Loading skeleton for courier list
 │   │   ├── CourierCard.tsx    # Individual courier: avatar, name, status badge
 │   │   ├── MapView.tsx        # Google Maps: markers + polylines + InfoWindows
 │   │   ├── CourierMarker.tsx  # SVG status-colored courier pin

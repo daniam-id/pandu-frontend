@@ -3,6 +3,7 @@ import { MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ConnectionStatus } from './ConnectionStatus';
 import { AIEngineStatus } from './AIEngineStatus';
+import { TrafficSimButton } from './TrafficSimButton';
 import { MobileNav } from './MobileNav';
 
 /**
@@ -39,6 +40,7 @@ export default function Navbar() {
       <div className="flex items-center gap-2 text-xs">
         <ConnectionStatus />
         <AIEngineStatus />
+        <TrafficSimButton />
       </div>
     </header>
   );

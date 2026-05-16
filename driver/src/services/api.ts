@@ -79,7 +79,7 @@ apiClient.interceptors.response.use(
 /* ---------- API functions ---------- */
 
 export async function fetchOrders(courierId: string) {
-  const { data } = await apiClient.get('/api/v1/orders', { params: { courierId } });
+  const { data } = await apiClient.get('/orders', { params: { courierId } });
   return data.orders;
 }
 
@@ -97,19 +97,19 @@ export async function updateOrderStatus(
   const payload: Record<string, unknown> = { status, timestamp: new Date().toISOString() };
   if (failureReason) payload.failureReason = failureReason;
 
-  const { data } = await apiClient.post(`/api/v1/orders/${orderId}/status`, payload);
+  const { data } = await apiClient.post(`/orders/${orderId}/status`, payload);
   return data;
 }
 
 export async function reportObstacle(formData: FormData) {
-  const { data } = await apiClient.post('/api/v1/obstacles/report', formData, {
+  const { data } = await apiClient.post('/obstacles/report', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   });
   return data;
 }
 
 export async function updateLocation(courierId: string, lat: number, lng: number) {
-  const { data } = await apiClient.post('/api/v1/driver/location', {
+  const { data } = await apiClient.post('/driver/location', {
     courierId,
     lat,
     lng,
@@ -119,7 +119,7 @@ export async function updateLocation(courierId: string, lat: number, lng: number
 }
 
 export async function fetchRoute(orderId: string) {
-  const { data } = await apiClient.get(`/api/v1/routes/${orderId}`);
+  const { data } = await apiClient.get(`/routes/${orderId}`);
   return data;
 }
 

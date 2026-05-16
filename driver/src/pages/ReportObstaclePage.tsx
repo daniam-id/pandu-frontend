@@ -14,7 +14,7 @@ import { reportObstacle } from '@/services/api';
 import type { ObstacleType } from '@/types/domain';
 
 const obstacleSchema = z.object({
-  type: z.enum(['flood', 'accident', 'road_closure', 'construction', 'damaged_road', 'other']),
+  type: z.enum(['flood', 'accident', 'construction', 'road_closure', 'heavy_traffic', 'other']),
   severity: z.coerce.number().min(1).max(5),
   description: z.string().min(1, 'Deskripsi wajib diisi').max(500, 'Maksimal 500 karakter'),
 });
@@ -24,9 +24,9 @@ type ObstacleForm = z.infer<typeof obstacleSchema>;
 const typeLabels: Record<ObstacleType, string> = {
   flood: 'Banjir',
   accident: 'Kecelakaan',
-  road_closure: 'Jalan Ditutup',
   construction: 'Konstruksi',
-  damaged_road: 'Jalan Rusak',
+  road_closure: 'Jalan Ditutup',
+  heavy_traffic: 'Macet Parah',
   other: 'Lainnya',
 };
 

@@ -48,9 +48,9 @@ export interface Courier {
 export type ObstacleType =
   | 'flood'
   | 'accident'
-  | 'road_closure'
   | 'construction'
-  | 'damaged_road'
+  | 'road_closure'
+  | 'heavy_traffic'
   | 'other';
 
 export type Severity = 1 | 2 | 3 | 4 | 5;

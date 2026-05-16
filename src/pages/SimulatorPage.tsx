@@ -147,11 +147,11 @@ export default function SimulatorPage() {
                   className="flex h-10 w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 disabled:opacity-50"
                 >
                   <option value="">Select type…</option>
-                  <option value="road_block">Road Block</option>
-                  <option value="heavy_traffic">Heavy Traffic</option>
-                  <option value="construction">Construction</option>
-                  <option value="accident">Accident</option>
                   <option value="flood">Flood</option>
+                  <option value="accident">Accident</option>
+                  <option value="construction">Construction</option>
+                  <option value="road_closure">Road Closure</option>
+                  <option value="heavy_traffic">Heavy Traffic</option>
                   <option value="other">Other</option>
                 </select>
               </div>
